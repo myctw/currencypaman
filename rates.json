@@ -8,7 +8,7 @@
     "termsUrl": "https://app.haotool.org/ratewise/open-data/#api-terms",
     "requiredText": "資料整理：匯率好工具 RateWise（https://app.haotool.org/ratewise/）"
   },
-  "updatedAt": "2026-11-28T01:25:00.000Z",
+  "updatedAt": "2026-11-29T18:05:00.000Z",
   "rates": {
     "USD": {
       "cashBuy": 32.54,
@@ -66,15 +66,15 @@
     },
     "SEK": {
       "cashBuy": null,
-      "spotBuy": 3.15,
+      "spotBuy": 3.16,
       "cashSell": null,
-      "spotSell": 3.27
+      "spotSell": 3.28
     },
     "NZD": {
-      "cashBuy": 17.52,
-      "spotBuy": 17.85,
-      "cashSell": 18.37,
-      "spotSell": 18.15
+      "cashBuy": 17.5,
+      "spotBuy": 17.83,
+      "cashSell": 18.35,
+      "spotSell": 18.13
     },
     "THB": {
       "cashBuy": 0.8427,
