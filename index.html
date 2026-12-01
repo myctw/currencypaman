@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>多幣別匯率計算機</title>
 <meta name="description" content="輸入一個幣別的金額,同時換算成多個幣別。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="多幣別匯率轉換">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ff7a6b">
 <script>
 (function(){
   var t=null; try{t=localStorage.getItem("theme")}catch(e){}
@@ -46,6 +55,9 @@ header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-be
 h1{margin:0;font:900 clamp(1.6rem,4vw,2.3rem)/1.2 var(--sans);letter-spacing:.03em}
 h1::before{content:"";display:inline-block;width:.7em;height:.7em;margin-right:.35em;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6c9,var(--accent2));box-shadow:0 0 0 .18em color-mix(in srgb,var(--accent2) 35%,transparent)}
 .stamp{color:var(--muted);font-size:.9rem}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.howto{display:inline-flex;align-items:center;min-height:36px;padding:4px 14px;border:2px solid var(--line);border-radius:999px;background:var(--field);color:var(--accent);font-size:.9rem;font-weight:700;text-decoration:none}
+.howto:hover{border-color:var(--accent2)}
 .grid{display:grid;gap:20px;grid-template-columns:1fr}
 @media (min-width:860px){.grid{grid-template-columns:minmax(340px,5fr) 6fr;align-items:start}.side{position:sticky;top:16px}}
 .card{background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:2px solid #fff8;border-radius:24px;box-shadow:0 14px 34px var(--shadow)}
@@ -105,7 +117,10 @@ footer a{color:inherit}
       </a>
     </div>
     <h1>多幣別匯率計算機</h1>
-    <div class="stamp" id="stamp">讀取匯率中…</div>
+    <div class="meta">
+      <div class="stamp" id="stamp">讀取匯率中…</div>
+      <a class="howto" href="ios.html">加入主畫面教學</a>
+    </div>
   </header>
 
   <div class="grid">
