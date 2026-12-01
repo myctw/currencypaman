@@ -53,9 +53,17 @@ h1::before{content:"";display:inline-block;width:.7em;height:.7em;margin-right:.
 .side{padding:24px}
 label,.lbl{display:block;font-size:.9rem;font-weight:500;color:var(--muted);margin-bottom:6px}
 input,select,button{font:inherit;color:inherit}
-input[type=number],select{width:100%;min-height:50px;padding:8px 14px;border:2px solid var(--line);border-radius:16px;background:var(--field)}
-input[type=number]{font:600 1.6rem var(--rune);font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
-input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+#amt,select{width:100%;min-height:50px;padding:8px 14px;border:2px solid var(--line);border-radius:16px;background:var(--field)}
+#amt{font:600 1.6rem var(--rune);font-variant-numeric:tabular-nums}
+.calc{margin-top:6px;font:500 .95rem var(--sans);color:var(--muted);word-break:break-all}
+.calc b{font:600 1.1rem var(--rune);color:var(--num)}
+.calc.err{font:400 .9rem var(--sans);color:var(--err)}
+.calc:empty{display:none}
+.portal{flex-basis:100%;margin-bottom:12px;padding-bottom:14px;border-bottom:2px dashed var(--line)}
+.portal a{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:2px 6px;min-height:48px;padding:10px 18px;border-radius:999px;background:var(--panel);box-shadow:0 8px 20px var(--shadow);color:inherit;text-decoration:none;text-align:center}
+.portal a:hover strong{text-decoration:underline}
+.portal strong{color:var(--accent)}
+.portal span{color:var(--muted);font-size:.9rem}
 input:focus,select:focus{border-color:var(--accent2)}
 :focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
 .field+.field{margin-top:16px}
@@ -89,6 +97,13 @@ footer a{color:inherit}
 <body>
 <div class="wrap">
   <header>
+    <div class="portal">
+      <a href="https://marsorigin.myctw.cc/" target="_blank" rel="noopener">
+        <span>作者作品集:</span>
+        <strong>瑪爾斯群英傳:起源</strong>
+        <span>(網路遊戲)</span>
+      </a>
+    </div>
     <h1>多幣別匯率計算機</h1>
     <div class="stamp" id="stamp">讀取匯率中…</div>
   </header>
@@ -101,7 +116,8 @@ footer a{color:inherit}
       </div>
       <div class="field">
         <label for="amt">金額</label>
-        <input id="amt" type="number" inputmode="decimal" min="0" step="any" value="1000">
+        <input id="amt" type="text" autocomplete="off" spellcheck="false" value="1000" placeholder="例如 1000 或 500*3" aria-describedby="calc">
+        <div class="calc" id="calc" aria-live="polite"></div>
       </div>
       <div class="field">
         <div class="lbl" id="tl">換算成(可多選)</div>
@@ -147,12 +163,46 @@ const buy  = c => c === "TWD" ? 1 : S.rates[c].cashBuy;
 const sell = c => c === "TWD" ? 1 : S.rates[c].cashSell;
 const targets = () => [...S.picked].filter(c => c !== S.from && (c === "TWD" || S.rates[c]));
 
+// 全形字與 × ÷ 轉成半形,去掉空白與千分位逗號
+const normalize = s => s.normalize("NFKC").replace(/[×xX]/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/[\s,]/g,"");
+
+// 四則運算(先乘除後加減),不使用 eval。空字串回傳 null,算式錯誤或除以零回傳 NaN
+function calc(src){
+  const s = normalize(src).replace(/[-+*/]+$/,"");   // 輸入到一半的結尾運算符號先忽略
+  if (!s) return null;
+  const num = "(?:\\d+\\.?\\d*|\\.\\d+)";
+  if (!new RegExp(`^${num}(?:[-+*/]${num})*$`).test(s)) return NaN;
+  const t = s.match(new RegExp(`${num}|[-+*/]`,"g"));
+  let sum = 0, term = Number(t[0]);
+  for (let i = 1; i < t.length; i += 2) {
+    const op = t[i], n = Number(t[i+1]);
+    if (op === "*") term *= n;
+    else if (op === "/") term /= n;
+    else { sum += term; term = op === "-" ? -n : n; }
+  }
+  const out = sum + term;
+  return Number.isFinite(out) ? Number(out.toPrecision(15)) : NaN;
+}
+
+// 讀取金額欄位,並在欄位下方顯示算式結果或錯誤原因
+function readAmount(){
+  const raw = $("amt").value, v = calc(raw), hint = $("calc");
+  let msg = "", bad = false;
+  if (Number.isNaN(v)) { msg = "算式無法計算,請檢查符號,且不可除以 0。"; bad = true; }
+  else if (v < 0) { msg = `計算結果是負數(${v.toLocaleString("zh-TW",{maximumFractionDigits:8})}),無法換算。`; bad = true; }
+  hint.textContent = msg;
+  if (!bad && v !== null && /[-+*/]/.test(normalize(raw)))
+    hint.innerHTML = `計算後金額:<b>${v.toLocaleString("zh-TW",{maximumFractionDigits:8})}</b>`;
+  hint.className = bad ? "calc err" : "calc";
+  return v !== null && v >= 0 ? v : null;
+}
+
 function renderResults(){
-  const amt = parseFloat($("amt").value), list = targets();
+  const amt = readAmount(), list = targets();
   $("outTitle").textContent = `${NAMES[S.from]}(${S.from}) → ${list.length} 種幣別`;
   $("tsum").innerHTML = `<span class="cnt">已選 ${list.length} 種</span> ${list.map(c => NAMES[c]).join("、")}`;
   if (!list.length) { $("list").innerHTML = '<div class="empty">請展開「換算成」,至少選一種幣別。</div>'; return; }
-  if (!(amt >= 0)) { $("list").innerHTML = '<div class="empty">請輸入金額。</div>'; return; }
+  if (amt === null) { $("list").innerHTML = '<div class="empty">請輸入金額或算式。</div>'; return; }
   $("list").innerHTML = list.map(c => {
     const unit = buy(S.from) / sell(c);
     return `<div class="row"><div class="c">${NAMES[c]}(${c})</div><div class="v">${nf(amt * unit, digits(c))}</div></div>`;
