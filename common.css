@@ -32,11 +32,13 @@ body{
 .sidenav a[aria-current=page]{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);font-weight:700}
 .sidenav a small{color:var(--muted);font-size:.75rem;font-weight:400;line-height:1.2}
 .sidenav hr{display:none}
+.sidenav a.game{order:-1}
 @media (min-width:900px){
   .layout{display:grid;grid-template-columns:220px 1fr;align-items:start}
   .sidenav{flex-direction:column;gap:4px;height:100vh;overflow:auto;padding:22px 14px;border-bottom:0;border-right:2px solid var(--line)}
   .sidenav .brand{display:block;margin:0 10px 12px;color:var(--muted);font-size:.85rem;font-weight:700;letter-spacing:.08em}
   .sidenav a{white-space:normal}
+  .sidenav a.game{order:0}
   .sidenav hr{display:block;width:100%;margin:10px 0;border:0;border-top:2px dashed var(--line)}
 }
 
