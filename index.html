@@ -24,61 +24,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
 <style>
-/* 夏日:淺色是海風、蜜桃、薄荷;深色是微涼的夏夜海面 */
-:root{
-  --bg1:#d9f2ff; --bg2:#fff1dc; --bg3:#ffe0e6; --panel:#ffffffcc; --ink:#23405a; --muted:#6f8aa0;
-  --accent:#ff7a6b; --accent2:#ffb347; --accent-ink:#ffffff; --num:#0f9aa8; --line:#cfe6f2; --field:#f3fbff;
-  --mint:#bff0dc; --err:#d6453a; --shadow:rgba(60,140,190,.22);
-  --rune:"Fredoka","Noto Sans TC",sans-serif;
-  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
-  --serif:var(--sans);
-  color-scheme:light;
-}
-:root[data-theme=dark]{
-  --bg1:#10294a; --bg2:#2a2a55; --bg3:#3b2a52; --panel:#16335acc; --ink:#e8f4ff; --muted:#9db8d2;
-  --accent:#ff8b7b; --accent2:#ffc062; --accent-ink:#2a1a1a; --num:#7be3d6; --line:#2d5078; --field:#0f2744;
-  --mint:#2f6b66; --err:#ff9a8d; --shadow:rgba(0,0,0,.35);
-  color-scheme:dark;
-}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{
-  margin:0;color:var(--ink);font:16px/1.6 var(--sans);min-height:100vh;
-  background:
-    radial-gradient(circle at 12% 8%,var(--bg3) 0,transparent 38%),
-    radial-gradient(circle at 92% 20%,var(--bg2) 0,transparent 42%),
-    linear-gradient(180deg,var(--bg1),var(--bg2)) fixed;
-}
-.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 40px}
-header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding:8px 0 20px}
-h1{margin:0;font:900 clamp(1.6rem,4vw,2.3rem)/1.2 var(--sans);letter-spacing:.03em}
-h1::before{content:"";display:inline-block;width:.7em;height:.7em;margin-right:.35em;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6c9,var(--accent2));box-shadow:0 0 0 .18em color-mix(in srgb,var(--accent2) 35%,transparent)}
-.stamp{color:var(--muted);font-size:.9rem}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
 .howto{display:inline-flex;align-items:center;min-height:36px;padding:4px 14px;border:2px solid var(--line);border-radius:999px;background:var(--field);color:var(--accent);font-size:.9rem;font-weight:700;text-decoration:none}
 .howto:hover{border-color:var(--accent2)}
 .grid{display:grid;gap:20px;grid-template-columns:1fr}
 @media (min-width:860px){.grid{grid-template-columns:minmax(340px,5fr) 6fr;align-items:start}.side{position:sticky;top:16px}}
-.card{background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:2px solid #fff8;border-radius:24px;box-shadow:0 14px 34px var(--shadow)}
-:root[data-theme=dark] .card{border-color:#ffffff1a}
 .side{padding:24px}
-label,.lbl{display:block;font-size:.9rem;font-weight:500;color:var(--muted);margin-bottom:6px}
-input,select,button{font:inherit;color:inherit}
 #amt,select{width:100%;min-height:50px;padding:8px 14px;border:2px solid var(--line);border-radius:16px;background:var(--field)}
 #amt{font:600 1.6rem var(--rune);font-variant-numeric:tabular-nums}
 .calc{margin-top:6px;font:500 .95rem var(--sans);color:var(--muted);word-break:break-all}
 .calc b{font:600 1.1rem var(--rune);color:var(--num)}
 .calc.err{font:400 .9rem var(--sans);color:var(--err)}
 .calc:empty{display:none}
-.portal{flex-basis:100%;margin-bottom:12px;padding-bottom:14px;border-bottom:2px dashed var(--line)}
-.portal a{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:2px 6px;min-height:48px;padding:10px 18px;border-radius:999px;background:var(--panel);box-shadow:0 8px 20px var(--shadow);color:inherit;text-decoration:none;text-align:center}
-.portal a:hover strong{text-decoration:underline}
-.portal strong{color:var(--accent)}
-.portal span{color:var(--muted);font-size:.9rem}
-input:focus,select:focus{border-color:var(--accent2)}
-:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
-.field+.field{margin-top:16px}
 .toggle{width:100%;min-height:50px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;border:2px solid var(--line);border-radius:16px;background:var(--field);cursor:pointer;text-align:left}
 .toggle .sum{color:var(--muted);font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .toggle .cnt{color:var(--accent);font-weight:700}
@@ -99,14 +58,19 @@ input:focus,select:focus{border-color:var(--accent2)}
 .row .v{text-align:right;font:600 clamp(1.3rem,4.5vw,1.8rem)/1.2 var(--rune);font-variant-numeric:tabular-nums;word-break:break-all;color:var(--num)}
 .empty{padding:20px 22px;color:var(--muted)}
 .empty.err{color:var(--err)}
-footer{margin-top:22px;color:var(--muted);font-size:.85rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
-footer a{color:inherit}
-.theme{display:inline-flex;padding:3px;border-radius:999px;background:var(--field);border:2px solid var(--line)}
-.theme button{min-height:34px;padding:2px 16px;border:0;border-radius:999px;background:transparent;cursor:pointer;color:var(--muted);font-weight:500}
-.theme button[aria-pressed=true]{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);font-weight:700}
 </style>
 </head>
 <body>
+<div class="layout">
+<nav class="sidenav" aria-label="功能選單">
+  <div class="brand">PAMAN 小工具</div>
+  <a href="index.html" aria-current="page">匯率計算機</a>
+  <a href="hourglass.html">時間沙漏</a>
+  <a href="units.html">單位轉換</a>
+  <a href="ios.html">加入主畫面教學<small>iPhone / iPad 桌面 App</small></a>
+  <hr>
+  <a class="game" href="https://marsorigin.myctw.cc/" target="_blank" rel="noopener">瑪爾斯群英傳:起源<small>作者作品・網路遊戲</small></a>
+</nav>
 <div class="wrap">
   <header>
     <div class="portal">
@@ -120,6 +84,7 @@ footer a{color:inherit}
     <div class="meta">
       <div class="stamp" id="stamp">讀取匯率中…</div>
       <a class="howto" href="ios.html">加入主畫面教學</a>
+      <button type="button" class="share" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>分享連結</button>
     </div>
   </header>
 
@@ -161,7 +126,9 @@ footer a{color:inherit}
     </div>
   </footer>
 </div>
+</div>
 
+<script src="common.js"></script>
 <script>
 const NAMES = {TWD:"新臺幣",USD:"美金",HKD:"港幣",GBP:"英鎊",AUD:"澳幣",CAD:"加拿大幣",SGD:"新加坡幣",CHF:"瑞士法郎",JPY:"日圓",ZAR:"南非幣",SEK:"瑞典幣",NZD:"紐西蘭幣",THB:"泰幣",PHP:"菲律賓比索",IDR:"印尼盾",EUR:"歐元",KRW:"韓元",VND:"越南盾",MYR:"馬來幣",CNY:"人民幣"};
 const $ = id => document.getElementById(id);
@@ -230,15 +197,9 @@ function renderChips(){
     `<label><input type="checkbox" value="${c}" ${S.picked.has(c)?"checked":""}><span>${NAMES[c]||""} ${c}</span></label>`).join("");
 }
 
-function save(){ store.set("fx", {from:S.from, picked:[...S.picked], amt:$("amt").value}); }
+window.shareState = () => ({from:S.from, to:targets().join(","), amt:$("amt").value});
 
-function setTheme(t){
-  document.documentElement.dataset.theme = t;
-  document.querySelectorAll(".theme button").forEach(b => b.setAttribute("aria-pressed", b.dataset.theme === t));
-  try { localStorage.setItem("theme", t); } catch {}
-}
-document.querySelectorAll(".theme button").forEach(b => b.addEventListener("click", () => setTheme(b.dataset.theme)));
-setTheme(document.documentElement.dataset.theme);
+function save(){ store.set("fx", {from:S.from, picked:[...S.picked], amt:$("amt").value}); }
 
 $("toggle").addEventListener("click", () => {
   const open = $("toggle").getAttribute("aria-expanded") === "true";
@@ -272,9 +233,15 @@ async function init(){
   } else {
     S.picked = new Set([...S.picked].filter(c => all.includes(c)));
   }
+  // 分享連結格式:?from=TWD&to=USD,JPY&amt=1000
+  const shared = readShared();
+  if (all.includes(shared.get("from"))) S.from = shared.get("from");
+  if (shared.has("to")) S.picked = new Set(shared.get("to").split(",").filter(c => all.includes(c)));
+  if (shared.has("amt")) $("amt").value = shared.get("amt").slice(0, 100);
   $("from").innerHTML = all.map(c => `<option value="${c}">${NAMES[c]||""} ${c}</option>`).join("");
   $("from").value = S.from;
   renderChips(); renderResults();
+  if ([...shared].length) save();
 
   $("amt").addEventListener("input", () => { renderResults(); save(); });
   $("from").addEventListener("change", e => { S.from = e.target.value; renderChips(); renderResults(); save(); });

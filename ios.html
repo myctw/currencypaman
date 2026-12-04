@@ -18,6 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
 <style>
 /* 與 index.html 相同的夏日色票 */
 :root{
@@ -134,6 +135,16 @@ footer{margin-top:28px;color:var(--muted);font-size:.85rem;display:flex;flex-wra
 </style>
 </head>
 <body>
+<div class="layout">
+<nav class="sidenav" aria-label="功能選單">
+  <div class="brand">PAMAN 小工具</div>
+  <a href="index.html">匯率計算機</a>
+  <a href="hourglass.html">時間沙漏</a>
+  <a href="units.html">單位轉換</a>
+  <a href="ios.html" aria-current="page">加入主畫面教學<small>iPhone / iPad 桌面 App</small></a>
+  <hr>
+  <a class="game" href="https://marsorigin.myctw.cc/" target="_blank" rel="noopener">瑪爾斯群英傳:起源<small>作者作品・網路遊戲</small></a>
+</nav>
 <div class="wrap">
   <div class="top">
     <a class="back" href="./">← 回到匯率計算機</a>
@@ -281,14 +292,7 @@ footer{margin-top:28px;color:var(--muted);font-size:.85rem;display:flex;flex-wra
     </div>
   </footer>
 </div>
-<script>
-function setTheme(t){
-  document.documentElement.dataset.theme = t;
-  document.querySelectorAll(".theme button").forEach(b => b.setAttribute("aria-pressed", b.dataset.theme === t));
-  try { localStorage.setItem("theme", t); } catch {}
-}
-document.querySelectorAll(".theme button").forEach(b => b.addEventListener("click", () => setTheme(b.dataset.theme)));
-setTheme(document.documentElement.dataset.theme);
-</script>
+</div>
+<script src="common.js"></script>
 </body>
 </html>

@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>時間沙漏</title>
+<meta name="description" content="選一個時間,看看距離它還有多久,或已經過去多久。">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#ff7a6b">
+<script>
+(function(){
+  var t=null; try{t=localStorage.getItem("theme")}catch(e){}
+  if(t!=="light"&&t!=="dark") t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";
+  document.documentElement.dataset.theme=t;
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+.grid{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:1100px){.grid{grid-template-columns:minmax(300px,4fr) 6fr;align-items:start}}
+.panel{padding:24px}
+.panel input{width:100%;min-height:50px;padding:8px 14px;border:2px solid var(--line);border-radius:16px;background:var(--field)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.presets button{min-height:38px;padding:4px 14px;border:2px solid var(--line);border-radius:999px;background:var(--field);cursor:pointer;font-size:.9rem;font-weight:500}
+.presets button:hover{border-color:var(--accent2)}
+.show{padding:28px 24px;text-align:center}
+.glass{width:72px;height:96px;margin:0 auto 10px;transition:transform .6s}
+.glass.past{transform:rotate(180deg)}
+.glass .frame{fill:none;stroke:var(--accent);stroke-width:4;stroke-linejoin:round}
+.glass .sand{fill:var(--accent2)}
+.glass .drip{stroke:var(--accent2);stroke-width:3;stroke-dasharray:4 5;animation:drip .8s linear infinite}
+@keyframes drip{to{stroke-dashoffset:-9}}
+@media (prefers-reduced-motion:reduce){.glass .drip{animation:none}}
+.sentence{margin:0 0 18px;font:700 clamp(1.15rem,3vw,1.5rem)/1.5 var(--sans)}
+.sentence .topic{color:var(--accent)}
+.parts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.part{min-width:86px;padding:12px 10px;border-radius:18px;background:var(--field)}
+.part:nth-child(odd){background:color-mix(in srgb,var(--mint) 55%,var(--field))}
+.part b{display:block;font:600 clamp(1.8rem,6vw,2.6rem)/1.1 var(--rune);font-variant-numeric:tabular-nums;color:var(--num)}
+.part span{color:var(--muted);font-size:.9rem}
+.total{margin-top:20px;color:var(--muted)}
+.total b{display:block;font:600 clamp(1.4rem,5vw,2rem)/1.2 var(--rune);font-variant-numeric:tabular-nums;color:var(--ink);word-break:break-all}
+.empty{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="sidenav" aria-label="功能選單">
+  <div class="brand">PAMAN 小工具</div>
+  <a href="index.html">匯率計算機</a>
+  <a href="hourglass.html" aria-current="page">時間沙漏</a>
+  <a href="units.html">單位轉換</a>
+  <a href="ios.html">加入主畫面教學<small>iPhone / iPad 桌面 App</small></a>
+  <hr>
+  <a class="game" href="https://marsorigin.myctw.cc/" target="_blank" rel="noopener">瑪爾斯群英傳:起源<small>作者作品・網路遊戲</small></a>
+</nav>
+<div class="wrap">
+  <header>
+    <div class="portal">
+      <a href="https://marsorigin.myctw.cc/" target="_blank" rel="noopener">
+        <span>作者作品集:</span>
+        <strong>瑪爾斯群英傳:起源</strong>
+        <span>(網路遊戲)</span>
+      </a>
+    </div>
+    <h1>時間沙漏</h1>
+    <div class="meta">
+      <div class="stamp">選一個時間,看看還有多久到來,或已經過去多久。</div>
+      <button type="button" class="share" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>分享連結</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="card panel" aria-label="設定">
+      <div class="field">
+        <label for="topic">主題</label>
+        <input id="topic" type="text" maxlength="40" placeholder="例如:畢業、結婚紀念日、新年" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="when">日期與時間</label>
+        <input id="when" type="datetime-local" step="1">
+        <div class="presets">
+          <button type="button" data-preset="now">現在</button>
+          <button type="button" data-preset="tomorrow">明天 0 點</button>
+          <button type="button" data-preset="newyear">明年元旦</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card show" aria-label="結果">
+      <svg class="glass" id="glass" viewBox="0 0 72 96" aria-hidden="true">
+        <path class="sand" d="M14 10h44l-22 30z"/>
+        <path class="sand" d="M36 70l20 16H16z"/>
+        <line class="drip" x1="36" y1="40" x2="36" y2="72"/>
+        <path class="frame" d="M10 6h52M10 90h52M14 6c0 22 18 30 18 42S14 68 14 90M58 6c0 22-18 30-18 42s18 20 18 42"/>
+      </svg>
+      <p class="sentence" id="sentence" aria-live="polite"></p>
+      <div class="parts" id="parts"></div>
+      <div class="total" id="total"></div>
+    </section>
+  </div>
+
+  <footer>
+    <span>作者:Paman</span>
+    <div class="theme" role="group" aria-label="佈景主題">
+      <button type="button" data-theme="light" aria-pressed="false">淺色</button>
+      <button type="button" data-theme="dark" aria-pressed="false">深色</button>
+    </div>
+  </footer>
+</div>
+</div>
+
+<script src="common.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, "0");
+const toLocalInput = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function load(){
+  try { return JSON.parse(localStorage.getItem("hourglass") || "null"); } catch { return null; }
+}
+function save(){
+  try { localStorage.setItem("hourglass", JSON.stringify({topic:$("topic").value, when:$("when").value})); } catch {}
+}
+
+function presetDate(kind){
+  const d = new Date();
+  if (kind === "tomorrow") { d.setDate(d.getDate()+1); d.setHours(0,0,0,0); }
+  if (kind === "newyear") return new Date(d.getFullYear()+1, 0, 1);
+  if (kind === "now") d.setMilliseconds(0);
+  return d;
+}
+
+function render(){
+  const v = $("when").value;
+  if (!v) {
+    $("sentence").innerHTML = '<span class="empty">請先選擇日期與時間。</span>';
+    $("parts").innerHTML = ""; $("total").innerHTML = "";
+    return;
+  }
+  const target = new Date(v);
+  const diff = Math.floor((Date.now() - target.getTime()) / 1000);
+  const past = diff >= 0;
+  let s = Math.abs(diff);
+  const days = Math.floor(s / 86400); s %= 86400;
+  const hours = Math.floor(s / 3600); s %= 3600;
+  const mins = Math.floor(s / 60); const secs = s % 60;
+  const topic = $("topic").value.trim() || "所選時間";
+
+  $("glass").classList.toggle("past", past);
+  $("sentence").innerHTML = `距離 <span class="topic">${esc(topic)}</span> ${past ? "已經過去" : "還有"} ${days}天${hours}小時${mins}分鐘${secs}秒`;
+  $("parts").innerHTML = [[days,"天"],[hours,"小時"],[mins,"分鐘"],[secs,"秒"]]
+    .map(([n,u]) => `<div class="part"><b>${n.toLocaleString("zh-TW")}</b><span>${u}</span></div>`).join("");
+  $("total").innerHTML = `${past ? "總共已過去" : "倒數總秒數"}<b>${Math.abs(diff).toLocaleString("zh-TW")} 秒</b>`;
+}
+
+// 分享連結帶時區(例如 ?t=2028-01-03T15:00:00+08:00),其他時區的人打開會看到同一個時刻
+function withOffset(v){
+  const d = new Date(v), off = -d.getTimezoneOffset(), a = Math.abs(off);
+  return `${toLocalInput(d)}${off >= 0 ? "+" : "-"}${pad(Math.floor(a/60))}:${pad(a%60)}`;
+}
+window.shareState = () => ({topic:$("topic").value.trim(), t:$("when").value ? withOffset($("when").value) : ""});
+
+const shared = readShared(), saved = load();
+const sharedTime = shared.get("t") ? new Date(shared.get("t")) : null;
+if (sharedTime && !isNaN(sharedTime)) {
+  $("topic").value = shared.get("topic") || "";
+  $("when").value = toLocalInput(sharedTime);
+  save();
+} else {
+  $("topic").value = saved?.topic || "";
+  $("when").value = saved?.when || toLocalInput(presetDate("now"));
+}
+
+$("topic").addEventListener("input", () => { render(); save(); });
+$("when").addEventListener("input", () => { render(); save(); });
+document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("click", () => {
+  $("when").value = toLocalInput(presetDate(b.dataset.preset));
+  render(); save();
+}));
+
+render();
+setInterval(render, 1000);
+</script>
+</body>
+</html>

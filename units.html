@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>單位轉換</title>
+<meta name="description" content="長度、重量、時間單位換算:輸入數值與單位,一次看到所有換算結果。">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#ff7a6b">
+<script>
+(function(){
+  var t=null; try{t=localStorage.getItem("theme")}catch(e){}
+  if(t!=="light"&&t!=="dark") t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";
+  document.documentElement.dataset.theme=t;
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+.grid{display:grid;gap:20px;grid-template-columns:1fr}
+@media (min-width:760px){.grid{grid-template-columns:repeat(auto-fit,minmax(340px,1fr));align-items:start}}
+.conv h2{margin:0;padding:18px 22px 0;font:700 1.15rem var(--sans)}
+.inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 22px 16px}
+.inputs input,.inputs select{width:100%;min-height:50px;padding:8px 14px;border:2px solid var(--line);border-radius:16px;background:var(--field)}
+.inputs input{font:600 1.4rem var(--rune);font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 14px 8px;padding:10px 16px;border-radius:16px;background:var(--field)}
+.row:last-child{margin-bottom:14px}
+.row:nth-child(3n+1){background:color-mix(in srgb,var(--mint) 55%,var(--field))}
+.row .c{font-weight:500}
+.row .c small{color:var(--muted)}
+.row .v{text-align:right;font:600 clamp(1.1rem,3.5vw,1.4rem)/1.2 var(--rune);font-variant-numeric:tabular-nums;word-break:break-all;color:var(--num)}
+.empty{padding:0 22px 18px;color:var(--muted)}
+.note{margin:0;padding:0 22px 18px;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="sidenav" aria-label="功能選單">
+  <div class="brand">PAMAN 小工具</div>
+  <a href="index.html">匯率計算機</a>
+  <a href="hourglass.html">時間沙漏</a>
+  <a href="units.html" aria-current="page">單位轉換</a>
+  <a href="ios.html">加入主畫面教學<small>iPhone / iPad 桌面 App</small></a>
+  <hr>
+  <a class="game" href="https://marsorigin.myctw.cc/" target="_blank" rel="noopener">瑪爾斯群英傳:起源<small>作者作品・網路遊戲</small></a>
+</nav>
+<div class="wrap">
+  <header>
+    <div class="portal">
+      <a href="https://marsorigin.myctw.cc/" target="_blank" rel="noopener">
+        <span>作者作品集:</span>
+        <strong>瑪爾斯群英傳:起源</strong>
+        <span>(網路遊戲)</span>
+      </a>
+    </div>
+    <h1>單位轉換</h1>
+    <div class="meta">
+      <div class="stamp">輸入數值並選擇單位,下方會列出所有換算結果。</div>
+      <button type="button" class="share" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>分享連結</button>
+    </div>
+  </header>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>
+    <span>作者:Paman</span>
+    <div class="theme" role="group" aria-label="佈景主題">
+      <button type="button" data-theme="light" aria-pressed="false">淺色</button>
+      <button type="button" data-theme="dark" aria-pressed="false">深色</button>
+    </div>
+  </footer>
+</div>
+</div>
+
+<script src="common.js"></script>
+<script>
+// 每個單位換算成基準單位(長度:公尺,重量:公斤,時間:秒)的倍數
+const GROUPS = [
+  { id:"length", title:"長度", def:"m", units:[
+    ["mm","公釐",0.001], ["cm","公分",0.01], ["m","公尺",1], ["km","公里",1000],
+    ["in","英寸",0.0254], ["ft","英尺",0.3048], ["yd","碼",0.9144], ["mi","英里",1609.344],
+    ["nmi","海里",1852], ["tw-chi","台尺",10/33],
+  ]},
+  { id:"weight", title:"重量", def:"kg", note:"台斤 = 600 公克,台兩 = 37.5 公克。", units:[
+    ["mg","毫克",1e-6], ["g","公克",0.001], ["kg","公斤",1], ["t","公噸",1000],
+    ["ct","克拉",0.0002], ["oz","盎司",0.028349523125], ["lb","磅",0.45359237],
+    ["tw-liang","台兩",0.0375], ["tw-jin","台斤",0.6],
+  ]},
+  { id:"time", title:"時間", def:"h", note:"1 個月以 30.436875 天、1 年以 365.2425 天(公曆平均)計算。", units:[
+    ["ms","毫秒",0.001], ["s","秒",1], ["min","分鐘",60], ["h","小時",3600],
+    ["d","天",86400], ["wk","週",604800], ["mo","月",2629746], ["yr","年",31556952],
+  ]},
+];
+
+const $ = id => document.getElementById(id);
+const fmt = n => {
+  if (n === 0) return "0";
+  const a = Math.abs(n);
+  if (a >= 1e15 || a < 1e-6) return n.toExponential(6).replace(/\.?0+e/, "e");
+  return n.toLocaleString("zh-TW", {maximumSignificantDigits:10});
+};
+const store = {
+  get(){ try { return JSON.parse(localStorage.getItem("units") || "{}"); } catch { return {}; } },
+  set(v){ try { localStorage.setItem("units", JSON.stringify(v)); } catch {} }
+};
+const state = store.get();
+// 分享連結格式:?length=5:km&weight=1:kg
+const shared = readShared();
+GROUPS.forEach(g => {
+  const m = (shared.get(g.id) || "").match(/^(.*):([\w-]+)$/);
+  if (m && m[1] !== "" && Number.isFinite(Number(m[1])) && g.units.some(u => u[0] === m[2])) state[g.id] = {v:m[1], u:m[2]};
+});
+if ([...shared].length) store.set(state);
+window.shareState = () => Object.fromEntries(GROUPS.map(g => [g.id, `${$(`${g.id}-v`).value}:${$(`${g.id}-u`).value}`]));
+
+$("grid").innerHTML = GROUPS.map(g => `
+  <section class="card conv" aria-labelledby="${g.id}-t">
+    <h2 id="${g.id}-t">${g.title}</h2>
+    <div class="inputs">
+      <div><label for="${g.id}-v">數值</label><input id="${g.id}-v" type="number" inputmode="decimal" step="any" value="1"></div>
+      <div><label for="${g.id}-u">單位</label><select id="${g.id}-u">${g.units.map(([k,n]) => `<option value="${k}">${n} ${k}</option>`).join("")}</select></div>
+    </div>
+    <div id="${g.id}-list" aria-live="polite"></div>
+    ${g.note ? `<p class="note">${g.note}</p>` : ""}
+  </section>`).join("");
+
+function render(g){
+  const raw = $(`${g.id}-v`).value, from = $(`${g.id}-u`).value;
+  const list = $(`${g.id}-list`);
+  const v = Number(raw);
+  if (raw === "" || !Number.isFinite(v)) { list.innerHTML = '<div class="empty">請輸入數值。</div>'; return; }
+  const base = v * g.units.find(u => u[0] === from)[2];
+  list.innerHTML = g.units.filter(u => u[0] !== from).map(([k,n,f]) =>
+    `<div class="row"><div class="c">${n} <small>${k}</small></div><div class="v">${fmt(base / f)}</div></div>`).join("");
+}
+
+GROUPS.forEach(g => {
+  const s = state[g.id] || {};
+  if (s.v !== undefined) $(`${g.id}-v`).value = s.v;
+  $(`${g.id}-u`).value = g.units.some(u => u[0] === s.u) ? s.u : g.def;
+  const update = () => { state[g.id] = {v:$(`${g.id}-v`).value, u:$(`${g.id}-u`).value}; store.set(state); render(g); };
+  $(`${g.id}-v`).addEventListener("input", update);
+  $(`${g.id}-u`).addEventListener("change", update);
+  render(g);
+});
+</script>
+</body>
+</html>
