@@ -26,9 +26,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="common.css">
 <style>
-.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
-.howto{display:inline-flex;align-items:center;min-height:36px;padding:4px 14px;border:2px solid var(--line);border-radius:999px;background:var(--field);color:var(--accent);font-size:.9rem;font-weight:700;text-decoration:none}
-.howto:hover{border-color:var(--accent2)}
 .grid{display:grid;gap:20px;grid-template-columns:1fr}
 @media (min-width:860px){.grid{grid-template-columns:minmax(340px,5fr) 6fr;align-items:start}.side{position:sticky;top:16px}}
 .side{padding:24px}
@@ -73,12 +70,11 @@
 </nav>
 <div class="wrap">
   <header>
-    <h1>多幣別匯率計算機</h1>
-    <div class="meta">
-      <div class="stamp" id="stamp">讀取匯率中…</div>
-      <a class="howto" href="ios.html">加入主畫面教學</a>
+    <div class="titlebar">
+      <h1>多幣別匯率計算機</h1>
       <button type="button" class="share" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>分享連結</button>
     </div>
+    <div class="stamp" id="stamp">讀取匯率中…</div>
   </header>
 
   <div class="grid">

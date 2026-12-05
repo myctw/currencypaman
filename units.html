@@ -20,9 +20,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="common.css">
 <style>
-.grid{display:grid;gap:20px;grid-template-columns:1fr}
-@media (min-width:760px){.grid{grid-template-columns:repeat(auto-fit,minmax(340px,1fr));align-items:start}}
-.conv h2{margin:0;padding:18px 22px 0;font:700 1.15rem var(--sans)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:760px}
+.conv{min-width:0}
+.conv summary{display:flex;align-items:center;gap:12px;min-height:60px;padding:14px 22px;cursor:pointer;list-style:none}
+.conv summary::-webkit-details-marker{display:none}
+.conv summary::after{content:"";margin-left:auto;width:9px;height:9px;flex:none;border:solid var(--accent);border-width:0 3px 3px 0;border-radius:2px;transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+.conv[open] summary::after{transform:rotate(-135deg)}
+.conv h2{margin:0;font:700 1.15rem var(--sans);flex:none}
+.conv summary small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:.85rem}
+.conv .inputs{padding-top:0}
 .inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 22px 16px}
 .inputs input,.inputs select{width:100%;min-height:50px;padding:8px 14px;border:2px solid var(--line);border-radius:16px;background:var(--field)}
 .inputs input{font:600 1.4rem var(--rune);font-variant-numeric:tabular-nums}
@@ -56,11 +62,11 @@
         <span>(網路遊戲)</span>
       </a>
     </div>
-    <h1>單位轉換</h1>
-    <div class="meta">
-      <div class="stamp">輸入數值並選擇單位,下方會列出所有換算結果。</div>
+    <div class="titlebar">
+      <h1>單位轉換</h1>
       <button type="button" class="share" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>分享連結</button>
     </div>
+    <div class="stamp">點開類別,輸入數值並選擇單位,下方會列出所有換算結果。</div>
   </header>
 
   <div class="grid" id="grid"></div>
@@ -84,10 +90,10 @@ const GROUPS = [
     ["in","英寸",0.0254], ["ft","英尺",0.3048], ["yd","碼",0.9144], ["mi","英里",1609.344],
     ["nmi","海里",1852], ["tw-chi","台尺",10/33],
   ]},
-  { id:"weight", title:"重量", def:"kg", note:"台斤 = 600 公克,台兩 = 37.5 公克。", units:[
+  { id:"weight", title:"重量", def:"kg", note:"台斤 = 600 公克,台兩 = 37.5 公克;市斤(中國)= 500 公克。", units:[
     ["mg","毫克",1e-6], ["g","公克",0.001], ["kg","公斤",1], ["t","公噸",1000],
     ["ct","克拉",0.0002], ["oz","盎司",0.028349523125], ["lb","磅",0.45359237],
-    ["tw-liang","台兩",0.0375], ["tw-jin","台斤",0.6],
+    ["tw-liang","台兩",0.0375], ["tw-jin","台斤",0.6], ["cn-jin","市斤(中國)",0.5],
   ]},
   { id:"time", title:"時間", def:"h", note:"1 個月以 30.436875 天、1 年以 365.2425 天(公曆平均)計算。", units:[
     ["ms","毫秒",0.001], ["s","秒",1], ["min","分鐘",60], ["h","小時",3600],
@@ -114,18 +120,19 @@ GROUPS.forEach(g => {
   if (m && m[1] !== "" && Number.isFinite(Number(m[1])) && g.units.some(u => u[0] === m[2])) state[g.id] = {v:m[1], u:m[2]};
 });
 if ([...shared].length) store.set(state);
-window.shareState = () => Object.fromEntries(GROUPS.map(g => [g.id, `${$(`${g.id}-v`).value}:${$(`${g.id}-u`).value}`]));
+// 只分享目前展開的類別,對方打開時也只展開這些
+window.shareState = () => Object.fromEntries(GROUPS.filter(g => $(g.id).open).map(g => [g.id, `${$(`${g.id}-v`).value}:${$(`${g.id}-u`).value}`]));
 
 $("grid").innerHTML = GROUPS.map(g => `
-  <section class="card conv" aria-labelledby="${g.id}-t">
-    <h2 id="${g.id}-t">${g.title}</h2>
+  <details class="card conv" id="${g.id}">
+    <summary><h2>${g.title}</h2><small>${g.units.map(u => u[1]).join("、")}</small></summary>
     <div class="inputs">
       <div><label for="${g.id}-v">數值</label><input id="${g.id}-v" type="number" inputmode="decimal" step="any" value="1"></div>
       <div><label for="${g.id}-u">單位</label><select id="${g.id}-u">${g.units.map(([k,n]) => `<option value="${k}">${n} ${k}</option>`).join("")}</select></div>
     </div>
     <div id="${g.id}-list" aria-live="polite"></div>
     ${g.note ? `<p class="note">${g.note}</p>` : ""}
-  </section>`).join("");
+  </details>`).join("");
 
 function render(g){
   const raw = $(`${g.id}-v`).value, from = $(`${g.id}-u`).value;
@@ -144,6 +151,7 @@ GROUPS.forEach(g => {
   const update = () => { state[g.id] = {v:$(`${g.id}-v`).value, u:$(`${g.id}-u`).value}; store.set(state); render(g); };
   $(`${g.id}-v`).addEventListener("input", update);
   $(`${g.id}-u`).addEventListener("change", update);
+  if (shared.has(g.id)) $(g.id).open = true;
   render(g);
 });
 </script>
