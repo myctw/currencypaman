@@ -32,13 +32,14 @@ body{
 .sidenav a[aria-current=page]{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);font-weight:700}
 .sidenav a small{color:var(--muted);font-size:.75rem;font-weight:400;line-height:1.2}
 .sidenav hr{display:none}
-.sidenav a.game{order:-1}
+/* 窄螢幕:瑪爾斯連結固定在最左邊,其他項目左右滑動時從它下面捲過去 */
+.sidenav a.game{order:-1;position:sticky;left:-12px;z-index:1;margin-left:-12px;padding-left:26px;border-radius:0 14px 14px 0;background:var(--field);box-shadow:6px 0 10px -4px var(--shadow)}
 @media (min-width:900px){
   .layout{display:grid;grid-template-columns:220px 1fr;align-items:start}
   .sidenav{flex-direction:column;gap:4px;height:100vh;overflow:auto;padding:22px 14px;border-bottom:0;border-right:2px solid var(--line)}
   .sidenav .brand{display:block;margin:0 10px 12px;color:var(--muted);font-size:.85rem;font-weight:700;letter-spacing:.08em}
   .sidenav a{white-space:normal}
-  .sidenav a.game{order:0}
+  .sidenav a.game{order:0;position:static;margin-left:0;padding-left:14px;border-radius:14px;background:none;box-shadow:none}
   .sidenav hr{display:block;width:100%;margin:10px 0;border:0;border-top:2px dashed var(--line)}
 }
 
@@ -54,12 +55,6 @@ input,select,button{font:inherit;color:inherit}
 input:focus,select:focus{border-color:var(--accent2)}
 :focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
 .field+.field{margin-top:16px}
-
-.portal{flex-basis:100%;margin-bottom:12px;padding-bottom:14px;border-bottom:2px dashed var(--line)}
-.portal a{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:2px 6px;min-height:48px;padding:10px 18px;border-radius:999px;background:var(--panel);box-shadow:0 8px 20px var(--shadow);color:inherit;text-decoration:none;text-align:center}
-.portal a:hover strong{text-decoration:underline}
-.portal strong{color:var(--accent)}
-.portal span{color:var(--muted);font-size:.9rem}
 
 .titlebar{flex-basis:100%;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .titlebar .share{flex:none}
