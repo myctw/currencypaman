@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Android 加入主畫面教學|多幣別匯率計算機</title>
+<meta name="description" content="用 Android 手機的 Chrome,把多幣別匯率計算機加到主畫面,像 App 一樣一點就開。">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#ff7a6b">
+<script>
+(function(){
+  var t=null; try{t=localStorage.getItem("theme")}catch(e){}
+  if(t!=="light"&&t!=="dark") t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";
+  document.documentElement.dataset.theme=t;
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+/* 與 index.html 相同的夏日色票 */
+:root{
+  --bg1:#d9f2ff; --bg2:#fff1dc; --bg3:#ffe0e6; --panel:#ffffffcc; --ink:#23405a; --muted:#6f8aa0;
+  --accent:#ff7a6b; --accent2:#ffb347; --accent-ink:#ffffff; --num:#0f9aa8; --line:#cfe6f2; --field:#f3fbff;
+  --mint:#bff0dc; --shadow:rgba(60,140,190,.22);
+  --rune:"Fredoka","Noto Sans TC",sans-serif;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  /* 手機示意圖 */
+  --ph-bg:#f6fbff; --ph-ink:#23405a; --ph-sheet:#ffffff; --ph-line:#e3eef5; --ph-frame:#23405a;
+  color-scheme:light;
+}
+:root[data-theme=dark]{
+  --bg1:#10294a; --bg2:#2a2a55; --bg3:#3b2a52; --panel:#16335acc; --ink:#e8f4ff; --muted:#9db8d2;
+  --accent:#ff8b7b; --accent2:#ffc062; --accent-ink:#2a1a1a; --num:#7be3d6; --line:#2d5078; --field:#0f2744;
+  --mint:#2f6b66; --shadow:rgba(0,0,0,.35);
+  --ph-bg:#0f2744; --ph-ink:#e8f4ff; --ph-sheet:#1b3a62; --ph-line:#2d5078; --ph-frame:#06162a;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;color:var(--ink);font:16px/1.7 var(--sans);min-height:100vh;
+  background:
+    radial-gradient(circle at 12% 8%,var(--bg3) 0,transparent 38%),
+    radial-gradient(circle at 92% 20%,var(--bg2) 0,transparent 42%),
+    linear-gradient(180deg,var(--bg1),var(--bg2)) fixed;
+}
+a{color:var(--num)}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+.wrap{max-width:880px;margin:0 auto;padding:20px 16px 40px}
+h1{margin:0 0 4px;font:900 clamp(1.6rem,4.5vw,2.3rem)/1.25 var(--sans);letter-spacing:.02em}
+h1::before{content:"";display:inline-block;width:.7em;height:.7em;margin-right:.35em;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6c9,var(--accent2));box-shadow:0 0 0 .18em color-mix(in srgb,var(--accent2) 35%,transparent)}
+.lede{max-width:40em;margin:12px 0 0}
+.date{color:var(--muted);font-size:.85rem}
+.card{background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:2px solid #fff8;border-radius:24px;box-shadow:0 14px 34px var(--shadow)}
+:root[data-theme=dark] .card{border-color:#ffffff1a}
+.before{margin:22px 0;padding:18px 22px}
+.before strong{color:var(--accent)}
+h2{margin:34px 0 4px;font:700 1.35rem var(--sans)}
+.hint{margin:0 0 18px;color:var(--muted);font-size:.9rem}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:18px;counter-reset:s}
+.step{counter-increment:s;display:grid;grid-template-columns:1fr;gap:18px;padding:22px;align-items:center}
+@media (min-width:720px){.step{grid-template-columns:1fr 230px}}
+.step h3{display:flex;align-items:center;gap:12px;margin:0 0 6px;font:700 1.15rem var(--sans)}
+.step h3::before{content:counter(s);flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);font:600 1.15rem var(--rune)}
+.step p{margin:6px 0 0}
+.step .sub{color:var(--muted);font-size:.9rem}
+b.k{color:var(--accent);font-weight:700}
+
+/* ---------- 手機示意圖 ---------- */
+.phone{justify-self:center;width:210px;height:380px;padding:9px;border-radius:34px;background:var(--ph-frame);box-shadow:0 12px 28px var(--shadow)}
+.scr{position:relative;height:100%;overflow:hidden;border-radius:26px;background:var(--ph-bg);color:var(--ph-ink);font-size:11px;line-height:1.4}
+.status{display:flex;justify-content:space-between;padding:8px 16px 0;font:600 10px var(--rune)}
+.app{padding:10px 12px}
+.app .t{font-weight:900;font-size:13px}
+.app .in{margin-top:8px;padding:6px 8px;border:1.5px solid var(--ph-line);border-radius:8px;font:600 14px var(--rune)}
+.app .r{display:flex;justify-content:space-between;margin-top:6px;padding:6px 8px;border-radius:8px;background:color-mix(in srgb,var(--mint) 45%,var(--ph-bg))}
+.app .r b{color:var(--num);font-family:var(--rune)}
+.bar{position:absolute;left:8px;right:8px;bottom:10px;display:flex;align-items:center;gap:6px}
+.bar .url{flex:1;padding:7px 10px;border-radius:999px;background:var(--ph-sheet);box-shadow:0 2px 8px var(--shadow);text-align:center;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .dot{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ph-sheet);box-shadow:0 2px 8px var(--shadow);font-weight:900;letter-spacing:1px}
+.dim::after{content:"";position:absolute;inset:0;background:rgba(10,25,45,.28)}
+.sheet{position:absolute;z-index:1;left:6px;right:6px;bottom:6px;padding:8px;border-radius:18px;background:var(--ph-sheet);box-shadow:0 -4px 16px var(--shadow)}
+.sheet .row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px;border-bottom:1px solid var(--ph-line)}
+.sheet .row:last-child{border-bottom:0}
+.sheet .ico{width:16px;height:16px;flex:none;border:1.5px solid currentColor;border-radius:4px;display:grid;place-items:center;font-size:10px;font-weight:700;line-height:1}
+.share-head{display:flex;align-items:center;gap:8px;padding:4px 6px 10px;border-bottom:1px solid var(--ph-line)}
+.share-head .ap{width:28px;height:28px}
+.ap{display:block;flex:none;border-radius:22%;background:url(icons/icon-192.png) center/cover}
+.dlg{position:absolute;inset:0;z-index:1;background:var(--ph-sheet);padding:30px 10px 10px}
+.dlg .nav{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.dlg .nav .add{padding:3px 8px;border-radius:999px;color:var(--num)}
+.dlg .box{display:flex;gap:10px;align-items:center;margin-top:14px;padding:10px;border-radius:12px;background:var(--ph-bg)}
+.dlg .box .ap{width:40px;height:40px;font-size:16px}
+.dlg .name{font-weight:700;font-size:12px}
+.dlg .addr{color:var(--muted);font-size:9px}
+.dlg .sw{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:10px;border-radius:12px;background:var(--ph-bg)}
+.tog{width:30px;height:18px;border-radius:999px;background:#34c759;position:relative}
+.tog::after{content:"";position:absolute;right:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff}
+.home{position:absolute;inset:0;padding:34px 14px 0;background:linear-gradient(160deg,#7cc8f0,#ffb7a6)}
+.home .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px}
+.home .i{display:flex;flex-direction:column;align-items:center;gap:3px;color:#fff;font-size:8px;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.home .i span{width:36px;height:36px;border-radius:22%;background:#ffffff66}
+.home .i .ap{width:36px;height:36px;background:url(icons/icon-192.png) center/cover}
+.home .i .lbl{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:inherit}
+/* 要點的位置:彩色光圈 */
+.hl{position:relative;z-index:2;box-shadow:0 0 0 3px var(--accent),0 0 0 7px color-mix(in srgb,var(--accent) 30%,transparent)!important;border-radius:10px}
+.bar .hl,.home .hl{border-radius:50%}
+.home .i .ap.hl{border-radius:22%}
+@media (prefers-reduced-motion:no-preference){
+  .hl{animation:pulse 1.8s ease-in-out infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 3px var(--accent),0 0 0 11px color-mix(in srgb,var(--accent) 0%,transparent)}}
+}
+
+.alt{margin-top:22px;padding:20px 22px}
+.alt h2{margin-top:0}
+.faq{display:grid;gap:12px;margin-top:6px}
+.faq details{padding:4px 20px}
+.faq summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:700;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";margin-left:auto;width:9px;height:9px;flex:none;border:solid var(--accent);border-width:0 3px 3px 0;border-radius:2px;transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(-135deg)}
+.faq details p{margin:0 0 14px}
+.cta{display:flex;justify-content:center;margin:30px 0 0}
+.cta a{display:inline-flex;align-items:center;min-height:52px;padding:10px 30px;border-radius:999px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);font-weight:700;text-decoration:none;box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 35%,transparent)}
+footer{margin-top:28px;color:var(--muted);font-size:.85rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.theme{display:inline-flex;padding:3px;border-radius:999px;background:var(--field);border:2px solid var(--line)}
+.theme button{min-height:34px;padding:2px 16px;border:0;border-radius:999px;background:transparent;cursor:pointer;color:var(--muted);font:inherit;font-weight:500}
+.theme button[aria-pressed=true]{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);font-weight:700}
+
+/* Android Chrome:網址列在上方,選單從右上角展開 */
+.cbar{display:flex;align-items:center;gap:6px;padding:4px 8px 6px}
+.cbar .url{flex:1;padding:6px 10px;border-radius:999px;background:var(--ph-sheet);box-shadow:0 1px 4px var(--shadow);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbar .dot{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font-weight:900;font-size:14px;line-height:1}
+.menu{position:absolute;z-index:1;top:30px;right:6px;width:140px;padding:6px 0;border-radius:10px;background:var(--ph-sheet);box-shadow:0 6px 18px var(--shadow)}
+.menu .row{padding:6px 12px}
+.menu .row.hl{border-radius:6px}
+.adlg{position:absolute;z-index:1;left:12px;right:12px;top:50%;transform:translateY(-50%);padding:14px;border-radius:18px;background:var(--ph-sheet);box-shadow:0 8px 24px var(--shadow)}
+.adlg .ttl{font-weight:700;font-size:13px}
+.adlg .box{display:flex;gap:10px;align-items:center;margin:12px 0}
+.adlg .box .ap{width:36px;height:36px}
+.adlg .field{flex:1;padding-bottom:3px;border-bottom:1.5px solid var(--num);font-weight:700}
+.adlg .opt{display:flex;align-items:center;gap:8px;padding:6px 4px;font-size:10px}
+.adlg .opt i{width:12px;height:12px;flex:none;border:2px solid var(--muted);border-radius:50%}
+.adlg .opt.on i{border-color:var(--num);box-shadow:inset 0 0 0 2px var(--ph-sheet),inset 0 0 0 6px var(--num)}
+.adlg .btns{display:flex;justify-content:flex-end;gap:14px;margin-top:8px;font-weight:700;color:var(--num)}
+.adlg .btns span{padding:3px 8px}
+.ahome{position:absolute;inset:0;padding:30px 14px 0;background:linear-gradient(160deg,#8fd3b6,#7cc8f0)}
+.ahome .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px}
+.ahome .i{display:flex;flex-direction:column;align-items:center;gap:3px;color:#fff;font-size:8px;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.ahome .i span{width:36px;height:36px;border-radius:50%;background:#ffffff66}
+.ahome .i .ap{width:36px;height:36px;border-radius:50%;background:url(icons/icon-192.png) center/cover}
+.ahome .i .lbl{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:inherit}
+.cbar .hl,.ahome .hl{border-radius:50%}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="sidenav" aria-label="功能選單">
+  <div class="brand">PAMAN 小工具</div>
+  <a href="index.html">匯率計算機</a>
+  <a href="hourglass.html">時間沙漏</a>
+  <a href="units.html">單位轉換</a>
+  <a href="ios.html">加入主畫面教學<small>iPhone / iPad 桌面 App</small></a>
+  <a href="android.html" aria-current="page">加入主畫面教學<small>Android 桌面 App</small></a>
+  <hr>
+  <a class="game" href="https://marsorigin.myctw.cc/" target="_blank" rel="noopener">瑪爾斯群英傳:起源<small>作者作品・網路遊戲</small></a>
+</nav>
+<div class="wrap">
+  <main>
+    <h1>Android 加入主畫面</h1>
+    <div class="date">適用 Android 手機 / 平板的 Chrome,最後更新:2026-12-06</div>
+    <p class="lede">加入後,主畫面會多一個圖示,點一下就直接打開計算機:全螢幕、沒有網址列,出國換錢時不用再找書籤。不用到 Google Play 下載,幾乎不佔空間。</p>
+
+    <div class="card before">
+      <strong>開始前</strong>:請用 <b>Chrome</b> 開啟這個計算機的網址。如果你是從 LINE、Facebook、Threads 等 App 裡點開連結,請先點右上角的「⋮」選單,選「用 Chrome 開啟」(或「在瀏覽器中開啟」)。
+    </div>
+
+    <h2>四個步驟</h2>
+    <p class="hint">示意圖依 Chrome 預設版面繪製,選單名稱會因 Chrome 版本與手機廠牌略有不同。iPhone / iPad 請看 <a href="ios.html">iPhone 版教學</a>。</p>
+
+    <ol class="steps">
+      <li class="card step">
+        <div>
+          <h3>點右上角的「⋮」</h3>
+          <p>打開計算機後,點網址列右邊的 <b class="k">「⋮」</b>(直排三個點)打開選單。</p>
+          <p class="sub">如果你把 Chrome 網址列移到畫面下方,「⋮」會在右下角。</p>
+        </div>
+        <div class="phone" aria-hidden="true"><div class="scr">
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="cbar"><div class="url">blog.myctw.cc/currencypaman</div><div class="dot hl">⋮</div></div>
+          <div class="app">
+            <div class="t">多幣別匯率計算機</div>
+            <div class="in">1000</div>
+            <div class="r"><span>美金(USD)</span><b>30.11</b></div>
+            <div class="r"><span>日圓(JPY)</span><b>4,715</b></div>
+            <div class="r"><span>人民幣(CNY)</span><b>199.80</b></div>
+          </div>
+        </div></div>
+      </li>
+
+      <li class="card step">
+        <div>
+          <h3>點「加到主畫面」</h3>
+          <p>在選單中往下找到 <b class="k">「加到主畫面」</b>並點一下。</p>
+          <p class="sub">部分版本會直接顯示「安裝應用程式」,點它也可以,接著從步驟 3 繼續。</p>
+        </div>
+        <div class="phone" aria-hidden="true"><div class="scr dim">
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="cbar"><div class="url">blog.myctw.cc/currencypaman</div><div class="dot">⋮</div></div>
+          <div class="app"><div class="t">多幣別匯率計算機</div><div class="in">1000</div></div>
+          <div class="menu">
+            <div class="row"><span>新分頁</span></div>
+            <div class="row"><span>書籤</span></div>
+            <div class="row"><span>記錄</span></div>
+            <div class="row"><span>分享⋯</span></div>
+            <div class="row"><span>在網頁中尋找</span></div>
+            <div class="row hl"><span>加到主畫面</span></div>
+            <div class="row"><span>電腦版網站</span></div>
+            <div class="row"><span>設定</span></div>
+          </div>
+        </div></div>
+      </li>
+
+      <li class="card step">
+        <div>
+          <h3>選「安裝」,再點「安裝」</h3>
+          <p>跳出的視窗中,名稱預設是「多幣別匯率轉換」,可以自己改短一點。請選 <b class="k">「安裝」</b>,這樣打開時才會全螢幕、沒有網址列,確認後點右下角的 <b class="k">「安裝」</b>。</p>
+          <p class="sub">如果只看到「新增」按鈕,直接點它即可;有些手機會再問一次要不要加到主畫面,點「新增」或「自動新增」。</p>
+        </div>
+        <div class="phone" aria-hidden="true"><div class="scr dim">
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="adlg">
+            <div class="ttl">加到主畫面</div>
+            <div class="box"><span class="ap"></span><div class="field">多幣別匯率轉換</div></div>
+            <div class="opt on hl"><i></i><span>安裝(全螢幕 App)</span></div>
+            <div class="opt"><i></i><span>建立捷徑</span></div>
+            <div class="btns"><span>取消</span><span class="hl">安裝</span></div>
+          </div>
+        </div></div>
+      </li>
+
+      <li class="card step">
+        <div>
+          <h3>從主畫面打開</h3>
+          <p>回到主畫面,就會看到計算機的圖示(有些手機會放在應用程式清單裡,可以長按拖到主畫面)。之後點它就能直接換算,上次選的幣別也會記住。</p>
+        </div>
+        <div class="phone" aria-hidden="true"><div class="scr">
+          <div class="ahome">
+            <div class="status" style="padding:0 2px 14px;color:#fff;margin-top:-22px"><span>9:41</span><span>●●●</span></div>
+            <div class="grid">
+              <div class="i"><span></span>相機</div><div class="i"><span></span>相簿</div><div class="i"><span></span>地圖</div><div class="i"><span></span>Chrome</div>
+              <div class="i"><span></span>時鐘</div><div class="i"><span></span>日曆</div><div class="i"><span></span>設定</div><div class="i"><span class="ap hl"></span><small class="lbl">多幣別匯率轉換</small></div>
+            </div>
+          </div>
+        </div></div>
+      </li>
+    </ol>
+
+    <section class="card alt">
+      <h2>三星網際網路(Samsung Internet)</h2>
+      <p>點畫面下方的 <b class="k">「≡」</b>選單,選「新增頁面至」,再選 <b class="k">「主畫面」</b>,最後點「新增」。網址列旁出現「下載」形狀的安裝圖示時,也可以直接點它安裝。</p>
+    </section>
+
+    <h2>常見問題</h2>
+    <div class="faq">
+      <details class="card">
+        <summary>選單裡找不到「加到主畫面」?</summary>
+        <p>請確認是用 Chrome 開啟,而不是 LINE、Facebook 等 App 內建的瀏覽器。也可以先把 Chrome 更新到最新版,再試一次。</p>
+      </details>
+      <details class="card">
+        <summary>「安裝」和「建立捷徑」差在哪?</summary>
+        <p>選「安裝」會像一般 App 一樣全螢幕打開,也會出現在應用程式清單。選「建立捷徑」只是主畫面上的書籤,點開還是在 Chrome 裡、有網址列。建議選「安裝」。</p>
+      </details>
+      <details class="card">
+        <summary>匯率會自動更新嗎?</summary>
+        <p>會。每次打開都會讀取最新的臺灣銀行現金匯率,畫面上方會顯示匯率的更新時間。需要網路連線才能取得匯率。</p>
+      </details>
+      <details class="card">
+        <summary>想移除怎麼辦?</summary>
+        <p>在主畫面長按計算機圖示,選「解除安裝」或「移除」即可。</p>
+      </details>
+    </div>
+
+    <div class="cta"><a href="./">開始換算</a></div>
+  </main>
+
+  <footer>
+    <span>作者:Paman</span>
+    <div class="theme" role="group" aria-label="佈景主題">
+      <button type="button" data-theme="light" aria-pressed="false">淺色</button>
+      <button type="button" data-theme="dark" aria-pressed="false">深色</button>
+    </div>
+  </footer>
+</div>
+</div>
+<script src="common.js"></script>
+</body>
+</html>
