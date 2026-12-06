@@ -46,4 +46,14 @@
       t.appendChild(box); box.focus(); box.select();
     }
   });
+
+  // 右下角懸浮按鈕:回到頁面最上方
+  var top = document.createElement("button");
+  top.type = "button"; top.className = "totop"; top.setAttribute("aria-label", "回到頂端");
+  top.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span>頂端</span>';
+  top.addEventListener("click", function(){
+    var reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
+    window.scrollTo({top: 0, behavior: reduce ? "auto" : "smooth"});
+  });
+  document.body.appendChild(top);
 })();
