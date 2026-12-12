@@ -43,7 +43,7 @@ body{
   .sidenav hr{display:block;width:100%;margin:10px 0;border:0;border-top:2px dashed var(--line)}
 }
 
-.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 40px;min-width:0}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 96px;min-width:0}
 header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding:8px 0 20px}
 h1{margin:0;font:900 clamp(1.6rem,4vw,2.3rem)/1.2 var(--sans);letter-spacing:.03em}
 h1::before{content:"";display:inline-block;width:.7em;height:.7em;margin-right:.35em;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6c9,var(--accent2));box-shadow:0 0 0 .18em color-mix(in srgb,var(--accent2) 35%,transparent)}

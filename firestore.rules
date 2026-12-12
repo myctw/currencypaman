@@ -1,0 +1,127 @@
+rules_version = '2';
+// 分帳(split.html)的 Firestore 安全規則。
+// 貼到 Firebase 後台「Firestore Database → 規則」後按「發布」。
+// 這份規則才是真正的把關:就算有人改了網頁程式,也只能做這裡允許的事。
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function planPath(code) { return /databases/$(db)/documents/plans/$(code); }
+    function uidPath(code) { return /databases/$(db)/documents/plans/$(code)/uids/$(request.auth.uid); }
+    function memberPath(code, mid) { return /databases/$(db)/documents/plans/$(code)/members/$(mid); }
+    function pinPath(code, mid) { return /databases/$(db)/documents/plans/$(code)/pins/$(mid); }
+    function plan(code) { return get(planPath(code)).data; }
+    function isMember(code) { return signedIn() && exists(uidPath(code)); }
+    function myMember(code) { return get(uidPath(code)).data.memberId; }
+    // 建立後 4 天內可以編輯,之後唯讀
+    function isOpen(p) { return request.time < p.createdAt + duration.value(4, 'd'); }
+    function sameDeleteAt(code) { return request.resource.data.deleteAt == getAfter(planPath(code)).data.deleteAt; }
+    function validName(n, max) { return n is string && n.size() > 0 && n.size() <= max; }
+
+    match /plans/{code} {
+      // 知道 code 才查得到單一計畫;不能列出所有計畫
+      allow get: if signedIn();
+      allow list: if false;
+
+      // 建立:建立者同時成為第一位成員(同一批寫入)
+      allow create: if signedIn()
+        && code.matches('^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{6}$')
+        && request.resource.data.keys().hasOnly(['name', 'createdAt', 'deleteAt', 'public', 'owner', 'memberCount'])
+        && validName(request.resource.data.name, 40)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.deleteAt > request.time + duration.value(33, 'd')
+        && request.resource.data.deleteAt < request.time + duration.value(35, 'd')
+        && request.resource.data.public is bool
+        && request.resource.data.memberCount == 1
+        && getAfter(uidPath(code)).data.memberId == request.resource.data.owner;
+
+      // 建立者在進行中可以切換「公開瀏覽」
+      allow update: if isMember(code) && isOpen(resource.data)
+        && myMember(code) == resource.data.owner
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['public'])
+        && request.resource.data.public is bool;
+
+      // 加入:人數 +1,最多 8 人,而且同一批要建立自己的成員資料
+      allow update: if signedIn() && isOpen(resource.data)
+        && !exists(uidPath(code))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberCount'])
+        && request.resource.data.memberCount == resource.data.memberCount + 1
+        && request.resource.data.memberCount <= 8
+        && existsAfter(uidPath(code));
+
+      // 成員名單:知道 code 的人都看得到暱稱(加入或認回身分時要選)
+      match /members/{mid} {
+        allow read: if signedIn();
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['name', 'joinedAt', 'deleteAt'])
+          && validName(request.resource.data.name, 20)
+          && request.resource.data.joinedAt == request.time
+          && sameDeleteAt(code)
+          && getAfter(uidPath(code)).data.memberId == mid
+          && existsAfter(pinPath(code, mid))
+          && (exists(planPath(code))
+                ? getAfter(planPath(code)).data.memberCount == plan(code).memberCount + 1
+                : getAfter(planPath(code)).data.memberCount == 1);
+      }
+
+      // PIN 雜湊:誰都讀不到,只在建立成員時寫一次
+      match /pins/{mid} {
+        allow read: if false;
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['hash', 'deleteAt'])
+          && request.resource.data.hash is string && request.resource.data.hash.size() == 64
+          && sameDeleteAt(code)
+          && !exists(memberPath(code, mid))
+          && existsAfter(memberPath(code, mid))
+          && getAfter(uidPath(code)).data.memberId == mid;
+      }
+
+      // 登入身分 → 成員:新成員或「輸入正確 PIN 認回身分」
+      match /uids/{u} {
+        allow read: if signedIn() && request.auth.uid == u;
+        allow create: if signedIn() && request.auth.uid == u
+          && request.resource.data.keys().hasOnly(['memberId', 'uid', 'hash', 'deleteAt'])
+          && request.resource.data.uid == u
+          && sameDeleteAt(code)
+          && existsAfter(memberPath(code, request.resource.data.memberId))
+          && request.resource.data.hash == getAfter(pinPath(code, request.resource.data.memberId)).data.hash;
+      }
+
+      // 分帳項目:成員才能新增;自己新增的或建立者可以改、刪;公開時非成員也能看
+      function validItem() {
+        let d = request.resource.data;
+        return validName(d.title, 60)
+          && d.amount is int && d.amount > 0 && d.amount <= 10000000000
+          && d.payer is string
+          && d.split is list && d.split.size() > 0 && d.split.size() <= 8;
+      }
+      function canEditItem() {
+        return resource.data.createdBy == myMember(code) || plan(code).owner == myMember(code);
+      }
+      match /items/{id} {
+        allow read: if isMember(code) || (signedIn() && plan(code).public == true);
+        allow create: if isMember(code) && isOpen(plan(code))
+          && request.resource.data.keys().hasOnly(['title', 'amount', 'payer', 'split', 'createdBy', 'createdAt', 'updatedAt', 'deleteAt'])
+          && validItem()
+          && request.resource.data.createdBy == myMember(code)
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.deleteAt == plan(code).deleteAt;
+        allow update: if isMember(code) && isOpen(plan(code)) && canEditItem()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'amount', 'payer', 'split', 'updatedAt'])
+          && validItem()
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if isMember(code) && isOpen(plan(code)) && canEditItem();
+      }
+    }
+
+    // 我的計畫清單:只有自己讀寫
+    match /users/{u}/plans/{code} {
+      allow read, delete: if signedIn() && request.auth.uid == u;
+      allow create, update: if signedIn() && request.auth.uid == u
+        && request.resource.data.keys().hasOnly(['name', 'createdAt', 'deleteAt'])
+        && existsAfter(uidPath(code))
+        && request.resource.data.deleteAt == getAfter(planPath(code)).data.deleteAt;
+    }
+  }
+}

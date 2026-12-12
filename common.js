@@ -26,6 +26,7 @@
     clearTimeout(toast.timer);
     toast.timer = setTimeout(function(){ t.classList.remove("show"); }, ms || 2200);
   }
+  window.toast = toast;
 
   // 頁面要提供 window.shareState(),回傳要放進網址的設定
   var btn = document.getElementById("share");
