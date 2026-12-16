@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>PAMAN 小工具已搬家</title>
+<link rel="canonical" href="https://blog.myctw.cc/paman/">
+<script>
+// 網站從 /currencypaman/ 搬到 /paman/:同一頁、同樣的參數(分享連結)和 #分頁 一起帶過去
+(function () {
+  var l = location, p = l.pathname.replace(/^\/currencypaman(?=\/|$)/, "/paman");
+  if (p === l.pathname) p = "/paman/";
+  l.replace(p + l.search + l.hash);
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=/paman/"></noscript>
+</head>
+<body>
+<p>PAMAN 小工具已經搬到 <a href="/paman/">blog.myctw.cc/paman</a>,正在幫你轉過去…</p>
+</body>
+</html>
